@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smh-persian-llm"
+version = "1.0.0"
+description = "SMH-Persian-LLM: a compact Persian-specialized multimodal assistant (text, speech, image, video)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [
+  { name = "Seyed Mehdi Hosseini", email = "dev.smh.ai@gmail.com" },
+]
+keywords = ["persian", "farsi", "llm", "asr", "tts", "multimodal", "vlm"]
+classifiers = [
+  "Natural Language :: Persian",
+  "Task :: Text Generation",
+  "Task :: Automatic Speech Recognition",
+  "Task :: Text-to-Speech",
+  "Task :: Image-to-Text",
+]
+
+[project.urls]
+Homepage = "https://huggingface.co/SMH-DEV-AI/"
+Repository = "https://github.com/SMH-AI-Dev/"
+LinkedIn = "https://www.linkedin.com/in/SMH-DEV-AI"
+
+[project.scripts]
+smh-persian = "smh_persian_llm.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

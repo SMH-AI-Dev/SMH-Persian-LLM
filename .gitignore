@@ -1,0 +1,13 @@
+datasets/
+data/
+models/
+tools/
+logs/
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.cache/
+*.whl
+.DS_Store
+Thumbs.db
