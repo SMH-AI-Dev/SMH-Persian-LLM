@@ -77,12 +77,14 @@ def main():
     data_root = Path(args.manifest).parent
     print(f"train={len(train_rows)} eval={len(eval_rows)}")
 
-    processor = WhisperProcessor.from_pretrained(args.base, language="fa", task="transcribe")
+    processor = WhisperProcessor.from_pretrained(args.base)
     model = WhisperForConditionalGeneration.from_pretrained(args.base)
-    model.generation_config.language = "fa"
-    model.generation_config.task = "transcribe"
-    model.generation_config.forced_decoder_ids = processor.get_decoder_prompt_ids(
-        language="fa", task="transcribe")
+    try:
+        model.generation_config.language = "fa"
+        model.generation_config.task = "transcribe"
+        model.generation_config.forced_decoder_ids = None
+    except Exception as e:
+        print("generation_config tweak skipped:", e)
     model.config.use_cache = False
     model.gradient_checkpointing_enable()
     model.enable_input_require_grads()
@@ -136,7 +138,12 @@ def main():
             wav, _ = sf.read(str(data_root / r["audio"]), dtype="float32")
             feats = processor.feature_extractor(wav, sampling_rate=16000, return_tensors="pt")
             with torch.no_grad():
-                ids = model.generate(feats.input_features.to(model.device), max_new_tokens=225)
+                try:
+                    ids = model.generate(feats.input_features.to(model.device),
+                                         language="fa", task="transcribe", max_new_tokens=225)
+                except Exception:
+                    ids = model.generate(feats.input_features.to(model.device),
+                                         max_new_tokens=225)
             hyps.append(processor.tokenizer.decode(ids[0], skip_special_tokens=True))
             refs.append(r["text"])
         print("WER (subset):", jiwer.wer(refs, hyps))

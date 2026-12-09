@@ -11,3 +11,5 @@ __pycache__/
 *.whl
 .DS_Store
 Thumbs.db
+cloud/dist/
+third_party/

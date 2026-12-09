@@ -1,14 +1,16 @@
 """Download llama.cpp Windows CUDA binaries and the HF->GGUF conversion script."""
 
 import json
-import sys
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
 
+import requests
+
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools" / "llama.cpp"
-API = "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest"
+API = "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=20"
 RAW = "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/"
 
 
@@ -18,39 +20,65 @@ def fetch(url: str) -> bytes:
         return r.read()
 
 
+def fetch_resumable(url: str, dest: Path):
+    if dest.exists() and dest.stat().st_size > 0:
+        print("exists:", dest.name)
+        return
+    part = Path(str(dest) + ".part")
+    pos = part.stat().st_size if part.exists() else 0
+    session = requests.Session()
+    while True:
+        try:
+            r = session.get(url, headers={"Range": f"bytes={pos}-"} if pos else {},
+                            stream=True, timeout=(30, 60), allow_redirects=True)
+            if r.status_code == 200 and pos:
+                pos = 0
+                part.unlink(missing_ok=True)
+            with open(part, "ab") as f:
+                for chunk in r.iter_content(262144):
+                    if chunk:
+                        f.write(chunk)
+                        pos += len(chunk)
+            break
+        except Exception as e:
+            print(f"  retry: {type(e).__name__}: {e}")
+            time.sleep(3)
+    part.replace(dest)
+    print(f"downloaded {dest.name} {dest.stat().st_size/1e6:.1f} MB")
+
+
 def main():
     TOOLS.mkdir(parents=True, exist_ok=True)
-    release = json.loads(fetch(API))
-    print("release:", release.get("tag_name"))
-    assets = release.get("assets", [])
-    wanted = [a for a in assets if "bin-win-cuda-x64.zip" in a["name"] or "cudart-llama-bin-win-cuda" in a["name"]]
-    if not wanted:
-        wanted = [a for a in assets if "bin-win-cpu-x64.zip" in a["name"]]
-    if not wanted:
-        print("asset names:", [a["name"] for a in assets])
-        raise SystemExit("No suitable llama.cpp Windows asset found")
+    releases = json.loads(fetch(API))
+    chosen = None
+    for rel in releases:
+        names = [a["name"] for a in rel.get("assets", [])]
+        if any(n.endswith("bin-win-cuda-12.4-x64.zip") for n in names):
+            chosen = rel
+            break
+    if chosen is None:
+        raise SystemExit("No release with llama.cpp Windows CUDA binaries found")
+    print("release:", chosen["tag_name"])
+    assets = chosen["assets"]
+    cuda = [a for a in assets if a["name"].endswith("bin-win-cuda-12.4-x64.zip")]
+    cudart = [a for a in assets if a["name"].startswith("cudart-llama-bin-win-cuda-12.4-x64.zip")]
+    wanted = cuda + cudart
 
     for a in wanted:
         dest = TOOLS / a["name"]
-        if dest.exists() and dest.stat().st_size > 0:
-            print("exists:", dest.name)
-        else:
-            print("downloading", a["name"], f"{a['size']/1e6:.1f} MB")
-            data = fetch(a["browser_download_url"])
-            dest.write_bytes(data)
+        print("asset:", a["name"], f"{a['size']/1e6:.1f} MB")
+        fetch_resumable(a["browser_download_url"], dest)
         print("extracting", dest.name)
         with zipfile.ZipFile(dest) as z:
             z.extractall(TOOLS)
 
-    for script in ["convert_hf_to_gguf.py", "gguf-py/gguf/__init__.py"]:
-        pass
     conv = TOOLS / "convert_hf_to_gguf.py"
     if not conv.exists():
         print("downloading convert_hf_to_gguf.py")
         conv.write_bytes(fetch(f"{RAW}convert_hf_to_gguf.py"))
 
-    found = {p.name: str(p) for p in TOOLS.rglob("*.exe")}
-    print("exes:", {k: v for k, v in found.items() if "llama" in k})
+    found = sorted(str(p) for p in TOOLS.rglob("*.exe") if "llama" in p.name)
+    print("exes:", found)
     print("converter:", conv)
 
 

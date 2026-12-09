@@ -12,6 +12,8 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from smh_persian_llm.persona import SYSTEM_PROMPT  # noqa: E402
+
 
 def load_samples(path: str, max_samples: int = 0):
     rows = []
@@ -32,6 +34,8 @@ def _ids(out):
 
 
 def tokenize_sample(tokenizer, messages, seq_len):
+    if not messages or messages[0].get("role") != "system":
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}] + messages
     full = _ids(tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=False))
     prompt = _ids(tokenizer.apply_chat_template(messages[:-1], tokenize=True, add_generation_prompt=True))
     if len(full) > seq_len:

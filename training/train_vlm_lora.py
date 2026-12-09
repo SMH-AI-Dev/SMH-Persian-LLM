@@ -76,7 +76,11 @@ def main():
     ap.add_argument("--no-merge", action="store_true")
     args = ap.parse_args()
 
-    from transformers import AutoModelForVision2Seq, AutoProcessor, Trainer, TrainingArguments
+    try:
+        from transformers import AutoModelForImageTextToText as AutoVLM
+    except ImportError:
+        from transformers import AutoModelForVision2Seq as AutoVLM
+    from transformers import AutoProcessor, Trainer, TrainingArguments
     from peft import LoraConfig, get_peft_model
 
     bf16_ok = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
@@ -91,7 +95,7 @@ def main():
         rows = rows[:args.max_samples]
     print(f"training pairs: {len(rows)}")
 
-    model = AutoModelForVision2Seq.from_pretrained(
+    model = AutoVLM.from_pretrained(
         args.base, torch_dtype=torch.bfloat16 if bf16_ok else torch.float16)
     for p in model.model.vision_model.parameters():
         p.requires_grad = False
@@ -142,8 +146,8 @@ def main():
         gc.collect()
         torch.cuda.empty_cache()
         print("merging adapter on CPU ...")
-        base = AutoModelForVision2Seq.from_pretrained(args.base, torch_dtype=torch.float16,
-                                                      device_map="cpu")
+        base = AutoVLM.from_pretrained(args.base, torch_dtype=torch.float16,
+                                        device_map="cpu")
         merged = PeftModel.from_pretrained(base, str(adapter_dir))
         merged = merged.merge_and_unload()
         merged_dir = Path(args.out) / "merged"

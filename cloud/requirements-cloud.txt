@@ -1,0 +1,13 @@
+transformers>=4.44
+peft>=0.10
+accelerate>=0.30
+bitsandbytes>=0.43
+datasets>=2.18
+huggingface_hub>=0.23
+soundfile
+soxr
+jiwer
+ctranslate2>=4.4
+pillow
+pyarrow
+sentencepiece

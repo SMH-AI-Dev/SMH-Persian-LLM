@@ -40,7 +40,7 @@ def human(n):
 def main():
     BUNDLE.mkdir(parents=True, exist_ok=True)
 
-    tts_src = ROOT / "models" / "piper_fa_voices"
+    tts_src = ROOT / "models" / "piper_voices"
     tts_dst = BUNDLE / "tts"
     if tts_src.exists():
         for src in (tts_src / "fa").rglob("*"):

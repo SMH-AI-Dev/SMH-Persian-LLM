@@ -57,10 +57,12 @@ class PersianAssistant:
     @property
     def vlm(self):
         if self._vlm is None:
-            model = _first("vision/*.gguf", self.root)
+            vision_dir = self.root / "vision"
+            ggups = sorted(vision_dir.glob("*.gguf")) if vision_dir.exists() else []
+            model = next((p for p in ggups if "mmproj" not in p.name.lower()), None)
             if model is None:
-                raise FileNotFoundError(f"No vision GGUF found under {self.root / 'vision'}")
-            mmproj = _first("vision/*mmproj*.gguf", self.root) or _first("vision/mmproj*.gguf", self.root)
+                raise FileNotFoundError(f"No vision GGUF found under {vision_dir}")
+            mmproj = next((p for p in ggups if "mmproj" in p.name.lower()), None)
             if mmproj is None:
                 raise FileNotFoundError("No mmproj GGUF found for the vision model")
             self._vlm = PersianVLM(model, mmproj, port=8082)

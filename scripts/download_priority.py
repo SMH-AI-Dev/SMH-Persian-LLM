@@ -7,6 +7,7 @@ from pathlib import Path
 
 os.environ.pop("HF_HUB_ENABLE_HF_TRANSFER", None)
 os.environ.pop("HF_HUB_DISABLE_XET", None)
+os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "60")
 
 from huggingface_hub import snapshot_download
 
@@ -48,7 +49,7 @@ def main():
         t0 = time.time()
         try:
             snapshot_download(repo_id=repo, repo_type=rtype, allow_patterns=patterns,
-                              local_dir=str(dest), max_workers=8)
+                              local_dir=str(dest), max_workers=2)
             print(f"OK {name}: {dir_size(dest)/1e9:.2f} GB in {time.time()-t0:.0f}s", flush=True)
         except Exception:
             print(f"FAILED {name}", flush=True)

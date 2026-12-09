@@ -19,11 +19,20 @@ def ffmpeg() -> str:
 
 def pick_image() -> Path | None:
     manifest = ROOT / "data" / "vlm" / "manifest.jsonl"
-    if not manifest.exists():
-        return None
-    first = json.loads(open(manifest, encoding="utf-8").readline())
-    p = manifest.parent / first["image"]
-    return p if p.exists() else None
+    if manifest.exists():
+        first = json.loads(open(manifest, encoding="utf-8").readline())
+        p = manifest.parent / first["image"]
+        if p.exists():
+            return p
+    from PIL import Image, ImageDraw
+    out = Path(tempfile.mkstemp(suffix=".jpg", prefix="smh_test_image_")[1])
+    img = Image.new("RGB", (640, 480), (235, 240, 245))
+    d = ImageDraw.Draw(img)
+    d.rectangle([80, 120, 560, 360], fill=(60, 120, 200))
+    d.ellipse([260, 180, 380, 300], fill=(250, 220, 60))
+    d.text((240, 60), "SMH Persian LLM test image", fill=(0, 0, 0))
+    img.save(out, "JPEG")
+    return out
 
 
 def make_test_video() -> Path | None:

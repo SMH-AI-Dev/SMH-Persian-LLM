@@ -58,6 +58,12 @@ python packaging/convert_gguf.py             # GGUF Q4_K_M برای LLM و VLM
 python packaging/build_bundle.py             # بسته نهایی + manifest + کارت مدل
 ```
 
+### آموزش ابری (روی GPU رایگان)
+اگر GPU محلی آزاد نیست، از بسته `cloud/` استفاده کنید:
+- `cloud/SMH_Persian_LLM_kaggle.ipynb` — نوتبوک آماده Kaggle/Colab برای هر سه مدل
+- `cloud/dist/smh_persian_llm_cloud.zip` — بسته آپلود (اسکریپت‌ها + داده آموزش)
+- راهنمای فارسی: [cloud/README_FA.md](cloud/README_FA.md)
+
 ## ساختار پروژه
 ```
 src/smh_persian_llm/   پکیج اجرایی (llm, asr, tts, vlm, pipeline, cli, server)

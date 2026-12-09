@@ -38,15 +38,9 @@ class PersianTTS:
 
     def _find_piper(self) -> str | None:
         root = Path(__file__).resolve().parents[2]
-        candidates = [
-            root / "tools" / "piper" / "piper.exe",
-            root / "tools" / "piper_windows_amd64" / "piper.exe",
-        ]
-        for c in candidates:
-            if c.exists():
-                return str(c)
-        env = os.environ.get("PIPER_BIN")
-        return env
+        for c in (root / "tools").glob("**/piper.exe"):
+            return str(c)
+        return os.environ.get("PIPER_BIN")
 
     def available(self) -> bool:
         if self.model_path and self.config_path:

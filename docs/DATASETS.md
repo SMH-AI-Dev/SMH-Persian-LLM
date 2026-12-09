@@ -42,3 +42,18 @@
 2. برای متن: `training/prepare_llm_data.py` را با ستون‌های مناسب گسترش دهید.
 3. برای گفتار: `training/prepare_asr_data.py` کلیدهای متن/صدا را به‌طور خودکار تشخیص می‌دهد.
 4. برای تصویر: `training/prepare_vlm_data.py` ستون‌های رایج (`image`, `captions`) را پشتیبانی می‌کند.
+
+## بررسی مخزن alipyth (Ali Jahani / tarfandoon)
+منبع: https://github.com/alipyth و https://huggingface.co/tarfandoon — بررسی‌شده در ۲۰۲۶-۱۲-۰۹.
+
+| مورد | نوع | وضعیت | ارزش برای این پروژه |
+|---|---|---|---|
+| `tarfandoon/adabi` | مدل ۷B (فاین‌تیون `unsloth/qwen2.5-7b-bnb-4bit`) | روی HF، ~۴GB | **از پایه فارسی نیست**؛ برای بسته ۲GB مناسب نیست |
+| `tarfandoon/alpaca_persian_adabi` | دیتاست ۱٬۶۵۰ ردیفی (۵۱۷KB) | دانلود شد → `datasets/alpaca_persian_adabi/adabi.csv` | نقل‌قول + پرسش؛ ستون پاسخ ندارد؛ فقط مرجع/متن ادبی |
+| `alipyth/Nano-gpt-farsi` | کد GPT آموزشی (۴ لایه، d=256) | دانلود شد → `third_party/Nano-gpt-farsi-main/` | فقط آموزشی؛ وزن منتشرشده ندارد |
+| `alipyth/persian_llm_finetune` | نوتبوک Unsloth + Ollama | دانلود شد → `third_party/persian_llm_finetune-main/` | مرجع آموزشی فاین‌تیون فارسی |
+| `alipyth/laya-persian-benchmark` | بنچمارک ۶۴ پیام (Laya) | دانلود شد → `third_party/laya-persian-benchmark-main/` | ارزیابی مدل تصمیم‌گیر؛ برای چت بی‌ربط |
+| `alipyth/HARRAF` | ریپوی خالی | — | مدلش Space هاگینگ‌فیس «Harraf» روی `adabi` است |
+| `tarfandoon/laya-fa-support` | مدل تصمیم‌گیر ۰.۳B | روی HF | طبقه‌بندی تیکت پشتیبانی؛ LLM مولد نیست |
+
+> نتیجه: در این مخزن مدل زبانی «از صفر فارسی» با وزن منتشرشده وجود ندارد؛ تنها مدل از صفر، `Nano-gpt-farsi` است که کد آموزشی کوچک (برنامه‌نویسی) است.

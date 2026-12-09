@@ -1,6 +1,14 @@
 """Gradio web demo for SMH-Persian-LLM."""
 
+import os
 from pathlib import Path
+
+# httpx (via gradio) rejects "[::1]" inside NO_PROXY on some shells; drop it.
+for _var in ("NO_PROXY", "no_proxy"):
+    _v = os.environ.get(_var)
+    if _v:
+        os.environ[_var] = ",".join(
+            t for t in _v.split(",") if t.strip() not in ("[::1]", "::1"))
 
 from . import __version__
 from .persona import CREATOR, MODEL_NAME

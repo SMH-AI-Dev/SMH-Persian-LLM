@@ -109,13 +109,16 @@ def main():
             for row in parquet_rows(pattern):
                 if used >= budget:
                     break
-                data, sr = extract(row)
+                try:
+                    data, sr = extract(row)
+                except Exception:
+                    continue
                 text = text_of(row)
                 if data is None or text is None:
                     continue
                 data = resample(data, sr)
                 dur = len(data) / 16000.0
-                if dur < 0.4 or dur > 30.0:
+                if dur < 0.4 or dur > 32.0:
                     continue
                 name = f"{source}_{count:06d}.wav"
                 sf.write(wav_dir / name, data, 16000, subtype="PCM_16")
