@@ -1,9 +1,12 @@
 """Validate that TransformersConverter can export whisper-small to CTranslate2 int8
 with the locally installed transformers, and that faster-whisper can load the result."""
 
+import os
 import sys
 import tempfile
 from pathlib import Path
+
+os.environ.setdefault("HF_DEACTIVATE_ASYNC_LOAD", "1")
 
 BASE = Path(__file__).resolve().parents[1] / "models" / "whisper-small"
 

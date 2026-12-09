@@ -11,6 +11,11 @@
 - 💻 https://github.com/SMH-AI-Dev/
 - 💼 https://www.linkedin.com/in/SMH-DEV-AI
 
+## صفحه‌های رسمی
+- 🤗 مدل: https://huggingface.co/SMH-DEV-AI/SMH-Persian-LLM
+- 📚 دیتاست: https://huggingface.co/datasets/SMH-DEV-AI/SMH-Persian-LLM-Dataset
+- 💻 کد: https://github.com/SMH-AI-Dev/SMH-Persian-LLM
+
 ## قابلیت‌ها
 - **گفتگوی فارسی**: Qwen2.5-1.5B-Instruct با QLoRA روی داده‌های دستوری فارسی
 - **گفتار → متن**: Whisper-small فاین‌تیون‌شده روی گفتار فارسی (CTranslate2 int8)

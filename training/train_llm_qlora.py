@@ -7,6 +7,9 @@ import os
 import sys
 from pathlib import Path
 
+# transformers 5.x async weight loading segfaults on Windows/Python 3.15
+os.environ.setdefault("HF_DEACTIVATE_ASYNC_LOAD", "1")
+
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -8,6 +8,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+# transformers 5.x async weight loading segfaults on Windows/Python 3.15
+os.environ.setdefault("HF_DEACTIVATE_ASYNC_LOAD", "1")
+
 from .persona import SYSTEM_PROMPT
 
 
